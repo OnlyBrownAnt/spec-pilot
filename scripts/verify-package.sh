@@ -6,7 +6,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 (cd "$root" && npm pack --silent --pack-destination "$tmp" >/dev/null)
-tarball="$(find "$tmp" -maxdepth 1 -name 'spec-pilot-*.tgz' | head -n 1)"
+tarball="$(find "$tmp" -maxdepth 1 -name '*spec-pilot-*.tgz' | head -n 1)"
 test -n "$tarball"
 npm install -g --prefix "$tmp/global" --no-audit --no-fund --ignore-scripts "$tarball" >/dev/null
 cli="$tmp/global/bin/spec-pilot"
