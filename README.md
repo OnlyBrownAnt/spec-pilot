@@ -28,7 +28,7 @@ Spec Pilot 只支持项目级作用域：全局安装的 `spec-pilot` 命令负�
 npm install -g @brownant/spec-pilot
 # 或从本地包安装
 npm pack .
-npm install -g ./brownant-spec-pilot-0.1.0.tgz
+npm install -g ./brownant-spec-pilot-0.1.1.tgz
 ```
 
 在已初始化 OpenSpec 的项目根目录执行：
@@ -59,3 +59,7 @@ npm pack --dry-run
 ```
 
 `npm test` 在临时项目中验证安装、更新、卸载、会话隔离、权限、冲突识别与 OpenSpec 校验；`npm run test:consumer` 从 `npm pack` 产物在全新临时消费者项目中模拟全局 CLI 安装、执行 Hook 并卸载，确认全程不需要项目 `node_modules`。独立 CI 同时运行测试、打包验证和 OpenSpec 严格校验。
+
+## 许可证
+
+[MIT](LICENSE)

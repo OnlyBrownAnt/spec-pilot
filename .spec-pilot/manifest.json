@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "files": {
     "bin/cli.mjs": "72fe0ff6201eb53ab5a32f3d8e85440ef517979ab7ce7971dc630d15573b8b07",
-    "package.json": "48e5f89864332846bd2ec44e2def5e62661899f06e7389bd22fbebc29d27e362",
+    "package.json": "bfbcfa6ce47b4cbb05188cb82c316e2c34e4fd4f7355c03ac1c04c06c0cb8618",
     "skills/spec-pilot/SKILL.md": "a71ce19c46e777702c7691ced163176e3f72038d9b183399e379287d31b827b8",
     "src/gate.mjs": "558c69b3e33a22262a0bc1aeffc653c376671eef00370084ff35fd592bbaffb8",
     "src/hooks.mjs": "705c56b617d46fb3ab1f7e7e84e767767300d7097a28ef49ee7373f7fbbecb9a",

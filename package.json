@@ -1,7 +1,24 @@
 {
   "name": "@brownant/spec-pilot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Claude Code and Codex hooks for project-local OpenSpec changes",
+  "keywords": [
+    "openspec",
+    "claude-code",
+    "codex",
+    "hooks",
+    "spec-pilot"
+  ],
+  "homepage": "https://github.com/OnlyBrownAnt/spec-pilot#readme",
+  "bugs": {
+    "url": "https://github.com/OnlyBrownAnt/spec-pilot/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OnlyBrownAnt/spec-pilot.git"
+  },
+  "license": "MIT",
+  "author": "OnlyBrownAnt",
   "type": "module",
   "bin": {
     "spec-pilot": "bin/cli.mjs"
