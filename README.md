@@ -1,6 +1,6 @@
 # Spec Pilot
 
-Spec Pilot 为已初始化 OpenSpec 的项目提供 Claude Code 和 Codex 的 Hook、写入约束与显式安装/卸载 CLI。运行需要 Node.js 22.20+、可从 PATH 调用的 OpenSpec 2.4.1，以及目标项目的本地 OpenSpec 根目录。
+Spec Pilot 为已初始化 OpenSpec 的项目提供 Claude Code 和 Codex 的 Hook、写入约束与显式安装/更新/卸载 CLI。运行需要 Node.js 22.20+、可从 PATH 调用的 OpenSpec 2.4.1，以及目标项目的本地 OpenSpec 根目录。
 
 ## 日常使用
 
@@ -18,30 +18,37 @@ UserPromptSubmit 注入规则并绑定变更。PreToolUse 在编辑和执行 She
 
 本地 `.spec-pilot/local/` 仅保存按客户端和会话隔离的权限，删除会撤销授权。CLI 故障、变更失效或缺少会话 ID 时不给予实施权限。Hook 只约束已启用且客户端支持的工具，无法限制外部编辑器、所有 MCP 工具或已授权实施时任意 Shell 脚本的副作用。不要把它当作操作系统沙箱或人工审批凭证。
 
-## 安装和卸载
+## 安装、更新与卸载
 
-先构建本地安装包：
+Spec Pilot 只支持项目级作用域：全局安装的 `spec-pilot` 命令负责安装、更新和卸载；项目本身不添加 `package.json` 依赖，也不需要 `node_modules`。
+
+先全局安装 CLI：
 
 ```sh
+npm install -g spec-pilot
+# 或从本地包安装
 npm pack .
+npm install -g ./spec-pilot-0.1.0.tgz
 ```
 
-在已初始化本地 OpenSpec 根目录的目标项目中安装并启用：
+在已初始化 OpenSpec 的项目根目录执行：
 
 ```sh
-npm install -D <tarball路径>
-npx spec-pilot install
-npx spec-pilot install --dry-run   # 预览变更
+spec-pilot install --dry-run   # 预览变更
+spec-pilot install             # 首次安装
+spec-pilot update              # 更新已提交的运行时与托管配置
+spec-pilot uninstall           # 移除集成
 ```
 
-移除时先卸载集成，再移除依赖：
+安装/更新会把运行时脚本复制到项目内固定的 `.spec-pilot/runtime/`，并写入 `.spec-pilot/manifest.json`。**`.spec-pilot/runtime/` 和 `.spec-pilot/manifest.json` 应提交到项目 Git 仓库**，作为该项目固定的工具快照；`.spec-pilot/local/` 保持忽略。
 
-```sh
-npx spec-pilot uninstall
-npm uninstall spec-pilot
+Hook 只调用项目内的固定入口：
+
+```text
+node .spec-pilot/runtime/bin/cli.mjs hook <agent> <event>
 ```
 
-安装器显式写入或移除 `AGENTS.md`、`.gitignore`、Skill 入口和 Hook 配置，均支持 `--dry-run`；不会通过 `postinstall` 自动修改项目，也不修改 OpenSpec 资料。生成的 Hook 只调用已安装包提供的稳定入口 `node_modules/.bin/spec-pilot hook <agent> <event>`，不引用包内部源码路径。配置冲突时保留人工修改并检查差异。
+安装器显式管理 `AGENTS.md`、`.gitignore`、Skill 入口和 Hook 配置，均支持 `--dry-run`；不会通过 `postinstall` 自动修改项目，也不修改 OpenSpec 资料。更新与重新安装使用同一套识别逻辑：只更新清单中且未被人工修改的托管文件与托管配置区块，保留用户自己的 Hook、指令、Skill 和其他配置；发现人工修改或冲突时先中止并报告，不静默覆盖；重复执行是幂等的。
 
 ## 开发与验证
 
@@ -51,4 +58,4 @@ npm run test:consumer
 npm pack --dry-run
 ```
 
-`npm test` 在临时项目中验证安装、卸载、会话隔离、权限与 OpenSpec 校验；`npm run test:consumer` 从 `npm pack` 产物在全新临时消费者项目中安装、执行 Hook 并卸载。独立 CI 同时运行测试、打包验证和 OpenSpec 严格校验。
+`npm test` 在临时项目中验证安装、更新、卸载、会话隔离、权限、冲突识别与 OpenSpec 校验；`npm run test:consumer` 从 `npm pack` 产物在全新临时消费者项目中模拟全局 CLI 安装、执行 Hook 并卸载，确认全程不需要项目 `node_modules`。独立 CI 同时运行测试、打包验证和 OpenSpec 严格校验。

@@ -22,9 +22,6 @@ function project(t) {
   run("git", "init", "-q");
   write("openspec/config.yaml", "schema: spec-driven\n");
   fs.mkdirSync(file("openspec/changes"));
-  fs.mkdirSync(file("node_modules/.bin"), { recursive: true });
-  fs.symlinkSync(pkg, file("node_modules/spec-pilot"));
-  fs.symlinkSync(path.join(pkg, "bin/cli.mjs"), file("node_modules/.bin/spec-pilot"));
   function hook(event, data = {}, agent = "codex", session_id = "a") {
     const config = agent === "codex" ? ".codex/hooks.json" : ".claude/settings.json";
     const command = JSON.parse(read(config)).hooks[event].at(-1).hooks[0].command;
@@ -79,7 +76,7 @@ test("installation is explicit, reversible and idempotent, even after permission
   p.write("AGENTS.md", "custom\n");
   p.write(".gitignore", "node_modules/\n");
   p.write(".claude/settings.json", JSON.stringify(cfg));
-  assert.equal(configure(p.root, true, true).length, 6);
+  assert.equal(configure(p.root, true, true).length, 14);
   assert(!fs.existsSync(p.file(".codex/hooks.json")));
   configure(p.root, true);
   assert.deepEqual(configure(p.root, true), []);
@@ -90,12 +87,14 @@ test("installation is explicit, reversible and idempotent, even after permission
     assert.match(hooks.PreToolUse.at(-1).matcher, /Bash/);
     for (const event of ["UserPromptSubmit", "PreToolUse", "Stop"]) {
       const command = hooks[event].at(-1).hooks[0].command;
-      assert.match(command, /node_modules\/\.bin\/spec-pilot hook (claude|codex) /);
-      assert.doesNotMatch(command, /src\/hooks/);
+      assert.match(command, /\.spec-pilot\/runtime\/bin\/cli\.mjs hook (claude|codex) /);
+      assert.doesNotMatch(command, /node_modules|src\/hooks/);
     }
   }
+  assert(fs.existsSync(p.file(".spec-pilot/runtime/bin/cli.mjs")));
+  assert(fs.existsSync(p.file(".spec-pilot/manifest.json")));
   p.prompt("规划 add-search");
-  fs.rmSync(p.file(".spec-pilot"), { recursive: true });
+  fs.rmSync(p.file(".spec-pilot/local"), { recursive: true });
   assert(p.denied("apply_patch", patch(dir + "tasks.md")));
   p.prompt("规划 add-search");
   configure(p.root, false);
@@ -106,6 +105,8 @@ test("installation is explicit, reversible and idempotent, even after permission
   assert.equal(p.read("openspec/config.yaml"), "schema: spec-driven\n");
   for (const rel of [
     ".spec-pilot",
+    ".spec-pilot/runtime",
+    ".spec-pilot/manifest.json",
     ".codex/hooks.json",
     ".agents/skills/spec-pilot",
     ".claude/skills/spec-pilot",
@@ -119,6 +120,7 @@ test("installer checks conflicts before writing and retains edits on uninstall",
   p.write(skill, "mine");
   assert.throws(() => configure(p.root, true), /Skill/);
   assert(!fs.existsSync(p.file("AGENTS.md")));
+  assert(!fs.existsSync(p.file(".spec-pilot")));
   fs.unlinkSync(p.file(skill));
   fs.symlinkSync(p.file("openspec/config.yaml"), p.file("AGENTS.md"));
   assert.throws(() => configure(p.root, true), /符号链接/);
@@ -272,8 +274,32 @@ test("CLI exposes the stable hook entry and no workflow commands", (t) => {
     spawnSync(process.execPath, [cli, "hook", "claude"], { cwd: p.root, env }).status,
     1,
   );
+  const update = spawnSync(process.execPath, [cli, "update", "--dry-run"], {
+    cwd: p.root,
+    encoding: "utf8",
+    env,
+  });
+  assert.equal(update.status, 0);
+  assert.match(update.stdout, /\.spec-pilot\/manifest\.json/);
   for (const cmd of ["approve", "status", "start"]) {
     const result = spawnSync(process.execPath, [cli, cmd], { cwd: p.root, env });
     assert.equal(result.status, 1);
   }
+});
+
+test("update recognizes managed files and refuses to overwrite local edits", (t) => {
+  const p = project(t);
+  configure(p.root, "install");
+  assert.deepEqual(configure(p.root, "update"), []);
+  const gate = ".spec-pilot/runtime/src/gate.mjs";
+  const original = p.read(gate);
+  p.write(gate, original + "\n// local edit\n");
+  assert.throws(() => configure(p.root, "update"), /托管文件已被修改/);
+  assert.match(p.read(gate), /local edit/);
+  p.write(gate, original);
+  p.write(
+    "AGENTS.md",
+    p.read("AGENTS.md").replace("正式变更遵循", "人工修改"),
+  );
+  assert.throws(() => configure(p.root, "update"), /托管区块冲突/);
 });

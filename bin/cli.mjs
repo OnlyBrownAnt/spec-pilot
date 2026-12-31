@@ -14,13 +14,13 @@ try {
     process.stdout.write(runHook(args[0], args[1], fs.readFileSync(0, "utf8")));
   } else {
     if (
-      !["install", "uninstall"].includes(command) ||
+      !["install", "update", "uninstall"].includes(command) ||
       args.some((x) => x !== "--dry-run")
     )
       throw new Error(
-        "用法：spec-pilot install|uninstall [--dry-run] 或 spec-pilot hook <agent> <event>",
+        "用法：spec-pilot install|update|uninstall [--dry-run] 或 spec-pilot hook <agent> <event>",
       );
-    const changes = configure(process.cwd(), command === "install", dry);
+    const changes = configure(process.cwd(), command, dry);
     console.log(dry ? "预览" : "完成", changes.length ? changes.join("\n") : "无需变更");
   }
 } catch (err) {
