@@ -1,0 +1,21 @@
+{
+  "name": "spec-pilot",
+  "version": "0.1.0",
+  "description": "Claude Code and Codex hooks for project-local OpenSpec changes",
+  "type": "module",
+  "bin": {
+    "spec-pilot": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:consumer": "bash scripts/verify-package.sh"
+  }
+}

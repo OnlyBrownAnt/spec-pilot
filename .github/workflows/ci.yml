@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests, package and OpenSpec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@2.4.1
+      - name: Run package tests
+        run: npm test
+      - name: Validate OpenSpec
+        run: openspec validate --all --strict
+      - name: Pack and verify a temporary consumer project
+        run: npm run test:consumer

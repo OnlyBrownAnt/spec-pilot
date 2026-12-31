@@ -1,0 +1,7 @@
+schema: spec-driven
+
+context: |
+  Spec Pilot 是独立工具项目，为已初始化 OpenSpec 的项目提供 Claude Code 与 Codex 的 Hook、写入约束和安装/卸载 CLI。
+  Hook 只能调用已安装 npm 包的稳定 CLI 入口，不得依赖外部业务仓库或包内部源码路径。
+  运行时不引入第三方依赖，使用 Node.js 22.20+ 和 OpenSpec 2.4.1。
+  所有行为变更同步更新测试、README 和 OpenSpec 规格增量；文档与规格使用中文，提交信息使用 feat/fix/docs/test/chore/refactor 前缀。
