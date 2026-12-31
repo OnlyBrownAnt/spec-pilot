@@ -1,4 +1,7 @@
 .DS_Store
 node_modules/
 *.tgz
-.spec-pilot/local/
+
+# spec-pilot:start
+/.spec-pilot/local/
+# spec-pilot:end

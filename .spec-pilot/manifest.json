@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0",
+  "files": {
+    "bin/cli.mjs": "72fe0ff6201eb53ab5a32f3d8e85440ef517979ab7ce7971dc630d15573b8b07",
+    "package.json": "48e5f89864332846bd2ec44e2def5e62661899f06e7389bd22fbebc29d27e362",
+    "skills/spec-pilot/SKILL.md": "a71ce19c46e777702c7691ced163176e3f72038d9b183399e379287d31b827b8",
+    "src/gate.mjs": "558c69b3e33a22262a0bc1aeffc653c376671eef00370084ff35fd592bbaffb8",
+    "src/hooks.mjs": "705c56b617d46fb3ab1f7e7e84e767767300d7097a28ef49ee7373f7fbbecb9a",
+    "src/install.mjs": "9c936998e33c30c6996e15252e12b0b1362a4da9411a8282cd17e2bdaef7fd68",
+    "src/openspec.mjs": "526def4128cc07f87e4ba943f0d73f11c0213cd2b18b890e453daf1eb986e59f"
+  },
+  "managed": {
+    "agents": "1769b4525b9549a5dc31bb64d4d698e1c416b404c5f6d2f6cd6b34c0157f6004",
+    "gitignore": "feacedd17cdb0687e0643ea96c48ecd19c7a484edd9ee944eb96be583e25bb7b",
+    "skill": "8a65a20dee411c168ed8c9b458a4ce317ce9887b040b6b2b26a4cd6f186a32c7",
+    "hooks": {
+      "claude": {
+        "UserPromptSubmit": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && node .spec-pilot/runtime/bin/cli.mjs hook claude UserPromptSubmit",
+        "PreToolUse": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && node .spec-pilot/runtime/bin/cli.mjs hook claude PreToolUse || { echo 'Spec Pilot unavailable' >&2; exit 2; }",
+        "Stop": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && node .spec-pilot/runtime/bin/cli.mjs hook claude Stop"
+      },
+      "codex": {
+        "UserPromptSubmit": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && node .spec-pilot/runtime/bin/cli.mjs hook codex UserPromptSubmit",
+        "PreToolUse": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && node .spec-pilot/runtime/bin/cli.mjs hook codex PreToolUse || { echo 'Spec Pilot unavailable' >&2; exit 2; }",
+        "Stop": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\" && node .spec-pilot/runtime/bin/cli.mjs hook codex Stop"
+      }
+    }
+  }
+}
